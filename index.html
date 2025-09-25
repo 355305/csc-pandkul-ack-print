@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSC Center Pandkul - Receipt Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+    .form-section, .receipt {
+      background: #fff;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 4px solid #0b5394;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .form-section h3 {
+      color: #0b5394;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 5px;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background: #0b5394;
+      color: #fff;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #073763;
+    }
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #0b5394;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .header h2 {
+      margin: 0;
+      color: #0b5394;
+    }
+    .header h4 {
+      margin: 5px 0 0 0;
+      font-weight: normal;
+      color: #444;
+    }
+    .info {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .info-left {
+      width: 60%;
+    }
+    .info-right {
+      width: 35%;
+      text-align: center;
+    }
+    .info p {
+      line-height: 1.8;
+      margin: 5px 0;
+    }
+    .info strong {
+      display: inline-block;
+      width: 150px;
+      color: #333;
+    }
+    .sign {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sign div {
+      text-align: center;
+      width: 45%;
+    }
+    .footer {
+      border-top: 1px solid #ccc;
+      text-align: center;
+      font-size: 13px;
+      padding-top: 15px;
+      color: #555;
+    }
+    .footer strong {
+      color: #0b5394;
+    }
+    .print-btn {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    /* Full receipt watermark */
+    .receipt::before,
+    .receipt::after {
+      content: "CSC Pandkul CSC Pandkul CSC Pandkul CSC Pandkul CSC Pandkul";
+      position: absolute;
+      font-size: 80px;
+      color: rgba(0,0,0,0.03);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .receipt::before {
+      top: 10%;
+      left: -25%;
+      transform: rotate(-30deg) skew(-10deg);
+    }
+
+    .receipt::after {
+      top: 50%;
+      left: -35%;
+      transform: rotate(-30deg) skew(-10deg);
+    }
+
+    .receipt > * {
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Data Entry Form -->
+  <div class="form-section">
+    <h3>Enter Applicant Details</h3>
+    <div class="form-group">
+      <label>Application Number</label>
+      <input type="text" id="appNo" value="SSEPD/BNFAPP/MBPY/09/25/2025/245324">
+    </div>
+    <div class="form-group">
+      <label>Applicant Name</label>
+      <input type="text" id="name" value="PHULATOLA SENAPATI">
+    </div>
+    <div class="form-group">
+      <label>Service Type</label>
+      <input type="text" id="serviceType" value="Old Age Pension">
+    </div>
+    <div class="form-group">
+      <label>District</label>
+      <input type="text" id="district" value="KALAHANDI">
+    </div>
+    <div class="form-group">
+      <label>Block</label>
+      <input type="text" id="block" value="GOLAMUNDA">
+    </div>
+    <div class="form-group">
+      <label>Village</label>
+      <input type="text" id="village" value="PANDKUL">
+    </div>
+    <button onclick="generateReceipt()">Generate Receipt</button>
+  </div>
+
+  <!-- Receipt Display -->
+  <div id="receipt" class="receipt" style="display:none;">
+    <div class="header">
+      <h2>CSC Center Pandkul</h2>
+      <h4>Application Receipt</h4>
+      <p><strong>CSC Center Pandkul</strong></p>
+    </div>
+    
+    <div class="info">
+      <div class="info-left">
+        <p><strong>Application Number:</strong> <span id="rAppNo"></span></p>
+        <p><strong>Applicant Name:</strong> <span id="rName"></span></p>
+        <p><strong>Service Type:</strong> <span id="rServiceType"></span></p>
+        <p><strong>District:</strong> <span id="rDistrict"></span></p>
+        <p><strong>Block:</strong> <span id="rBlock"></span></p>
+        <p><strong>Village:</strong> <span id="rVillage"></span></p>
+      </div>
+      <div class="info-right" id="qrcode">
+        <!-- QR Code will appear here -->
+      </div>
+    </div>
+
+    <div>
+      <p>✅ Application submitted successfully through <strong>CSC Center Pandkul</strong>.</p>
+      <p>✅ Subject to verification & approval by concerned authorities.</p>
+    </div>
+
+    <div class="sign">
+      <div>
+        ________________________<br>
+        Applicant Signature
+      </div>
+      <div>
+        ________________________<br>
+        CSC VLE Signature & Seal
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Date: <span id="todayDate"></span></p>
+      <p>CSC VLE: <strong>DUSMANTA KUMAR MEHER</strong> | CSC ID: <strong>256233510012</strong></p>
+      <p>Contact: <strong>7894355305</strong></p>
+      <p><strong>Address:</strong> HOUSE NO. 21, MEHER PADA, INFRONT OF GANGADHAR MEHER SQUARE,<br>
+      PANDKUL, DHARAMGARH, KALAHANDI, ODISHA - 766029</p>
+    </div>
+
+    <div class="print-btn">
+      <button onclick="window.print()">🖨 Print Receipt</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  function generateReceipt() {
+    const appNo = document.getElementById("appNo").value;
+    const name = document.getElementById("name").value;
+    document.getElementById("rAppNo").innerText = appNo;
+    document.getElementById("rName").innerText = name;
+    document.getElementById("rServiceType").innerText = document.getElementById("serviceType").value;
+    document.getElementById("rDistrict").innerText = document.getElementById("district").value;
+    document.getElementById("rBlock").innerText = document.getElementById("block").value;
+    document.getElementById("rVillage").innerText = document.getElementById("village").value;
+
+    const today = new Date().toLocaleDateString('en-GB');
+    document.getElementById("todayDate").innerText = today;
+
+    document.getElementById("receipt").style.display = "block";
+
+    document.getElementById("qrcode").innerHTML = "";
+    const qrText = `Application Number: ${appNo}\nApplicant Name: ${name}\nService Type: ${document.getElementById("serviceType").value}`;
+    new QRCode(document.getElementById("qrcode"), {
+      text: qrText,
+      width: 150,
+      height: 150
+    });
+  }
+</script>
+</body>
+</html>
